@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arrow Walk · Math Into Motion</title>
+<style>
+:root{--ink:#15161a;--ink2:#1e1f24;--line:#2a2c33;--paper:#f2f2f0;--grey:#6b6f78;--ai:#2ec4ff;--rob:#ffb020;--red:#ff5f57;--green:#28c840}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.5 ui-monospace,Menlo,monospace}
+main{max-width:980px;margin:0 auto;padding:24px}h1{font:700 40px/1 Impact,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--ai);margin:0 0 4px}
+.sub{color:var(--grey);margin:0 0 20px}.row{display:flex;gap:24px;flex-wrap:wrap}svg{background:var(--ink);max-width:100%}
+button{font:inherit;color:var(--paper);background:var(--ink2);border:0;box-shadow:inset 0 0 0 2px var(--grey);padding:10px 16px;margin:0 8px 8px 0;cursor:pointer}
+button:hover{box-shadow:inset 0 0 0 2px var(--ai)}button.on{background:var(--ai);color:var(--ink)}.msg{font-size:20px;min-height:32px;margin:12px 0}
+.win{color:var(--green)}.tabs{margin-bottom:16px}.res div{font-size:20px}.res b{color:var(--ai)}small{color:var(--grey)}
+</style></head><body><main>
+<h1>Arrow Walk</h1><p class="sub">Math Into Motion · How AI Turns Words Into Arrows (Vectors)</p>
+<div class="tabs"><button id="t1" class="on">Round 1 · food map</button><button id="t2">Round 2 · real word vectors</button></div>
+<section id="r1"><div class="row"><svg id="map" width="520" height="520" viewBox="-60 -30 620 600"></svg>
+<div style="flex:1;min-width:260px"><p>Walk from <b style="color:var(--green)">mango</b> to <b style="color:var(--red)">samosa</b>. Each card is an arrow. Fewest cards wins.</p>
+<div id="cards"></div><button id="undo">undo</button><button id="reset">reset</button>
+<div class="msg" id="m1"></div><small>Food scores (sweet, spicy) are made up for the video.</small></div></div></section>
+<section id="r2" hidden><p>Pick a start word and a card. The card is the arrow between two real words (50 numbers each, GloVe).
+Where you land is a new list of 50 numbers; the answer is the <b>nearest word</b> to it, measured with all 50 numbers.</p>
+<div id="starts"></div><div class="res" id="res"></div>
+<small>Vectors: GloVe 6B 50-d, Pennington, Socher &amp; Manning 2014, public domain (PDDL). Search over the 50,000 most common words. Results computed in advance.</small></section>
+</main><script>
+const D = {"paris|france|italy":[["rome",3.0],["turin",3.61],["italy",3.64]],"paris|france|germany":[["berlin",2.3],["vienna",3.4],["munich",3.47]],"paris|france|spain":[["aires",2.83],["buenos",2.86],["madrid",3.43]],"paris|france|japan":[["tokyo",2.49],["shanghai",3.55],["japan",3.64]],"paris|france|russia":[["moscow",2.56],["russia",3.64],["putin",4.01]],"king|man|woman":[["king",2.6],["queen",2.84],["prince",3.66]],"walking|walk|swim":[["swim",2.07],["swimming",3.24],["swims",3.39]],"walking|walk|run":[["run",2.07],["running",2.4],["ran",2.58]]};
+const FOOD = {"ice cream":[9,0],"cake":[8,0],"mango":[7,0],"chilli":[0,10],"samosa":[1,6],"mango pickle":[2,8]};
+const CARDS = [["−3 sweet",-3,0],["+3 spicy",0,3],["+2 sweet",2,0],["−1 sweet",-1,0],["+1 spicy",0,1]];
+const U = 50, X = x => x*U, Y = y => (10-y)*U, svg = document.getElementById("map");
+let pos = [7,0], path = [];
+function draw(){
+  let s = "";
+  for(let i=0;i<=10;i++){s+=`<line x1="${X(i)}" y1="0" x2="${X(i)}" y2="500" stroke="#2a2c33"/><line x1="0" y1="${Y(i)}" x2="500" y2="${Y(i)}" stroke="#2a2c33"/>`}
+  s += `<line x1="0" y1="500" x2="500" y2="500" stroke="#6b6f78" stroke-width="2"/><line x1="0" y1="0" x2="0" y2="500" stroke="#6b6f78" stroke-width="2"/>
+  <text x="430" y="530" fill="#6b6f78">sweet →</text><text x="-58" y="60" fill="#6b6f78">↑ spicy</text>`;
+  for(const [n,[x,y]] of Object.entries(FOOD)){const c = n=="samosa"?"#ff5f57":n=="mango"?"#28c840":"#f2f2f0";
+    s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="8" fill="${c}"/><text x="${X(x)+10}" y="${Y(y)-10}" fill="${c}" font-size="14">${n}</text>`}
+  let p=[7,0];
+  for(const [dx,dy] of path){const q=[p[0]+dx,p[1]+dy];
+    s+=`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="${dx?'#ffb020':'#2ec4ff'}" stroke-width="5" stroke-linecap="round"/>`; p=q}
+  s += `<circle cx="${X(pos[0])}" cy="${Y(pos[1])}" r="12" fill="none" stroke="#2ec4ff" stroke-width="4"/>`;
+  svg.innerHTML = s;
+  const m = document.getElementById("m1");
+  if(pos[0]==1&&pos[1]==6){m.className="msg win"; m.textContent=`Reached samosa in ${path.length} cards${path.length==4?" · that's the fewest":""}.`}
+  else{m.className="msg"; m.textContent=`You're at (${pos[0]}, ${pos[1]}) · ${path.length} cards · samosa − you = (${1-pos[0]}, ${6-pos[1]})`}
+}
+document.getElementById("cards").innerHTML = CARDS.map((c,i)=>`<button data-i="${i}">${c[0]}</button>`).join("");
+document.getElementById("cards").onclick = e => {const i=e.target.dataset.i; if(i===undefined) return; const [,dx,dy]=CARDS[i];
+  const q=[pos[0]+dx,pos[1]+dy]; if(q[0]<0||q[0]>10||q[1]<0||q[1]>10) return; path.push([dx,dy]); pos=q; draw()};
+document.getElementById("undo").onclick=()=>{const l=path.pop(); if(l){pos=[pos[0]-l[0],pos[1]-l[1]]} draw()};
+document.getElementById("reset").onclick=()=>{path=[];pos=[7,0];draw()};
+const starts = {}; for(const k of Object.keys(D)){const [s,a,b]=k.split("|"); (starts[s]=starts[s]||[]).push([a,b,k])}
+const st = document.getElementById("starts"), res = document.getElementById("res");
+function pick(s){ st.innerHTML = Object.keys(starts).map(w=>`<button class="${w==s?'on':''}" data-s="${w}">start: ${w}</button>`).join("") + "<br>" +
+  starts[s].map(([a,b,k])=>`<button data-k="${k}">card: ${a} → ${b}</button>`).join(""); res.innerHTML="" }
+st.onclick = e => { if(e.target.dataset.s) pick(e.target.dataset.s);
+  const k=e.target.dataset.k; if(!k) return; const [s,a,b]=k.split("|");
+  res.innerHTML = `<div>${s} − ${a} + ${b} → nearest words:</div>` + D[k].map(([w,d],i)=>`<div>${i+1}. <b>${w}</b> <small>${d.toFixed(2)}</small>${[s,a,b].includes(w)?" <small>(a word you typed in)</small>":""}</div>`).join("") };
+pick("paris");
+const tab = n => {document.getElementById("r1").hidden=n!=1; document.getElementById("r2").hidden=n!=2;
+  document.getElementById("t1").className=n==1?"on":""; document.getElementById("t2").className=n==2?"on":""};
+document.getElementById("t1").onclick=()=>tab(1); document.getElementById("t2").onclick=()=>tab(2);
+draw();
+</script></body></html>
