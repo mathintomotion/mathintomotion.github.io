@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Math Into Motion · games</title>
 <meta name="description" content="Maths from zero, all the way into AI and robots. Small browser games for every Math Into Motion video.">
+<meta property="og:image" content="https://mathintomotion.github.io/assets/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%2315161a'/%3E%3Cpolygon points='169.1,397.9 261.1,221.9 230.9,206.1 138.9,382.1' fill='%23ffb020'/%3E%3Cpolygon points='251.7,227.9 363.7,181.9 352.3,154.1 240.3,200.1' fill='%232ec4ff'/%3E%3Cpolygon points='423,141 343,131 373,205' fill='%232ec4ff'/%3E%3C/svg%3E">
 <style>
 :root{--ink:#15161a;--ink2:#1e1f24;--line:#2a2c33;--paper:#f2f2f0;--grey:#6b6f78;--ai:#2ec4ff;--rob:#ffb020}
@@ -25,6 +26,7 @@ h2.ai{color:var(--ai)}h2.rob{color:var(--rob)}
 .game p{margin:0 0 12px;color:#c9c9c6}
 .play{display:inline-block;padding:8px 16px;text-decoration:none;box-shadow:inset 0 0 0 2px var(--ai);margin-right:8px}
 .play:hover{background:var(--ai);color:var(--ink)}
+.vid{color:var(--grey);font-size:14px}.vid:hover{color:var(--ai)}
 .soon{color:var(--grey);padding:12px 0 28px}
 footer{margin-top:48px;color:var(--grey);font-size:14px;border-top:2px solid var(--line);padding-top:16px}
 @media (max-width:600px){h1{font-size:44px}header svg{width:60px;height:60px}}
@@ -49,19 +51,22 @@ footer{margin-top:48px;color:var(--grey);font-size:14px;border-top:2px solid var
 <p class="small">No background needed. If you can add and multiply, you're ready.</p>
 <a class="yt" href="https://www.youtube.com/@MathIntoMotion">▶ Watch on YouTube</a>
 
-<h2 class="ai">Math Into Motion: AI</h2>
-<div class="game">
-  <div class="num">01</div>
-  <div>
-    <h3>Arrow Walk</h3>
-    <p>Walk from mango to samosa on a food map, then find where real word vectors land: paris − france + italy = ?</p>
-    <a class="play" href="arrow-walk/">Play</a>
-    <small style="color:var(--grey)">Video: How AI Turns Words Into Arrows (Vectors)</small>
-  </div>
-</div>
+<div id="series"></div>
 
-<h2 class="rob">Math Into Motion: Robots</h2>
-<p class="soon">The first robot games are coming soon.</p>
+<script>
+// Add one line per game: [series, folder, game title, one-line blurb, video title, video URL]
+const GAMES = [
+  ["ai", "arrow-walk", "Arrow Walk", "Walk from mango to samosa on a food map, then find where real word vectors land: paris − france + italy = ?",
+   "How AI Turns Words Into Arrows (Vectors)", "https://www.youtube.com/@MathIntoMotion"],
+];
+const SERIES = [["ai", "Math Into Motion: AI"], ["rob", "Math Into Motion: Robots"]];
+document.getElementById("series").innerHTML = SERIES.map(([k, name]) => {
+  const g = GAMES.filter(x => x[0] === k);
+  return `<h2 class="${k}">${name}</h2>` + (g.length ? g.map((x, i) => `<div class="game"><div class="num">${String(i + 1).padStart(2, "0")}</div><div>
+    <h3>${x[2]}</h3><p>${x[3]}</p><a class="play" href="${x[1]}/">Play</a><a class="vid" href="${x[5]}">Video: ${x[4]}</a></div></div>`).join("")
+    : `<p class="soon">The first games are coming soon.</p>`);
+}).join("");
+</script>
 
 <footer>Runs in your browser. No ads, no tracking, no sign-up.</footer>
 </main></body></html>

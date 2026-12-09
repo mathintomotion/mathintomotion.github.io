@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Math Into Motion: a 2-link robot arm whose links are vectors.
+       Amber link = Robots series, cyan arrow = AI series. Flat colours only. -->
+  <rect width="512" height="512" fill="#15161a"/>
+  <!-- reach arc: where the hand can go -->
+  <g fill="#6b6f78"><circle cx="442" cy="210" r="8"/><circle cx="465" cy="252" r="8"/><circle cx="481" cy="296" r="8"/></g>
+  <!-- base -->
+  <rect x="96" y="402" width="116" height="30" rx="6" fill="#ffb020"/>
+  <!-- link 1 (amber) -->
+  <polygon points="169.1,397.9 261.1,221.9 230.9,206.1 138.9,382.1" fill="#ffb020"/>
+  <circle cx="154" cy="390" r="17.0" fill="#ffb020"/><circle cx="246" cy="214" r="17.0" fill="#ffb020"/>
+  <!-- link 2 (cyan vector) -->
+  <polygon points="251.7,227.9 363.7,181.9 352.3,154.1 240.3,200.1" fill="#2ec4ff"/>
+  <circle cx="246" cy="214" r="15.0" fill="#2ec4ff"/><circle cx="358" cy="168" r="15.0" fill="#2ec4ff"/>
+  <polygon points="423,141 343,131 373,205" fill="#2ec4ff"/>
+  <!-- joints -->
+  <circle cx="154" cy="390" r="24" fill="#f2f2f0"/>
+  <circle cx="246" cy="214" r="20" fill="#f2f2f0"/>
+</svg>
